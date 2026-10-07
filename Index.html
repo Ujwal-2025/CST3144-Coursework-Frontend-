@@ -12,14 +12,51 @@
         <div id="app">
             <header>
                 <h1 v-text="sitename"></h1>
+                <button>
+                    <!--'cartItemCount' is used the same way as a data property. -->
+                    {{cartItemCount}}
+                    <!-- cart icon-->
+                    <span class="fa-solid fa-cart-shopping"></span>Checkout
+                </button>
             </header>
+            <main>
+                <div>
+                    <figure>
+                        <!-- only rendered once an image path is set in 'activity.image' -->
+                        <img v-if="activity.image" v-bind:src="activity.image" v-bind:alt="activity.title">
+                    </figure>
+                    <h2 v-text="activity.title"></h2>
+                    <p v-html="activity.description"></p>
+                    <p>Price: {{activity.price}}</p>
+                    <button v-on:click="addToCart">Add to cart</button>
+                    <p>This is the activity information.</p>
+                </div>
+            </main>
         </div>
         <script type="text/javascript">
             var webstore = new Vue({
                 el: '#app',
                 data: {//the 'data' option
                     // the key 'sitename' matches the value of 'v-text' earlier
-                    sitename: 'Extracurricular Activities'
+                    sitename: 'Extracurricular Activities',
+                    activity: {
+                        id: 1001,
+                        title: 'Football',
+                        description: 'Weekly <em>football</em> sessions for all skill levels, '+'with a qualified coach',
+                        price: 100,
+                        image: 'images/football.png'
+                    },
+                    cart: []
+                },
+                methods: {
+                    addToCart: function () {
+                        this.cart.push(this.activity.id);
+                    }
+                },
+                computed: {//the Computed Property object
+                    cartItemCount: function () {
+                        return this.cart.length || '';
+                    }
                 }
             });
         </script>
