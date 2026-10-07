@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Extracurricular Activities</title>
+        <script src="https://cdn.jsdelivr.net/npm/vue@2.7.16/dist/vue.js"></script>
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.1/css/all.min.css" />
+    </head>
+    <body>
+        <!--Place where mounting happens-->
+        <div id="app">
+            <header>
+                <h1 v-text="sitename"></h1>
+            </header>
+        </div>
+        <script type="text/javascript">
+            var webstore = new Vue({
+                el: '#app',
+                data: {//the 'data' option
+                    // the key 'sitename' matches the value of 'v-text' earlier
+                    sitename: 'Extracurricular Activities'
+                }
+            });
+        </script>
+    </body>
+</html>
