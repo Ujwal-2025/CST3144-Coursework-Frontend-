@@ -12,7 +12,7 @@
         <div id="app">
             <header>
                 <h1 v-text="sitename"></h1>
-                <button>
+                <button v-on:click="showCheckout">
                     <!--'cartItemCount' is used the same way as a data property. -->
                     {{cartItemCount}}
                     <!-- cart icon-->
@@ -20,16 +20,22 @@
                 </button>
             </header>
             <main>
-                <div>
-                    <figure>
-                        <!-- only rendered once an image path is set in 'activity.image' -->
-                        <img v-if="activity.image" v-bind:src="activity.image" v-bind:alt="activity.title">
-                    </figure>
-                    <h2 v-text="activity.title"></h2>
-                    <p v-html="activity.description"></p>
-                    <p>Price: {{activity.price}}</p>
-                    <button v-on:click="addToCart">Add to cart</button>
-                    <p>This is the activity information.</p>
+                <div v-if="showProduct">
+                    <div v-for="activity in activity">
+                        <figure>
+                            <!-- only rendered once an image path is set in 'activity.image' -->
+                            <img v-if="activity.image" v-bind:src="activity.image" v-bind:alt="activity.title">
+                        </figure>
+                        <h2 v-text="activity.title"></h2>
+                        <p v-html="activity.description"></p>
+                        <p>Price: ${{activity.price}}</p>
+                        <p>Available Spaces: {{activity.availableSpaces}}</p>
+                        <button v-on:click="addToCart(activity)" v-bind:disabled="!canAddToCart">Add to Cart</button>
+                    </div>
+                </div>
+
+                <div v-else>
+                    <h2>Checkout</h2>
                 </div>
             </main>
         </div>
@@ -39,26 +45,71 @@
                 data: {//the 'data' option
                     // the key 'sitename' matches the value of 'v-text' earlier
                     sitename: 'Extracurricular Activities',
-                    activity: {
+                    showProduct: true,
+                    activity: [{
                         id: 1001,
                         title: 'Football',
                         description: 'Weekly <em>football</em> sessions for all skill levels, '+'with a qualified coach',
                         price: 100,
-                        image: 'images/football.png'
+                        image: 'images/football.png',
+                        availableSpaces: 5
                     },
+                    {
+                        id: 1002,
+                        title: 'Basketball',
+                        description: 'Weekly <em>basketball</em> sessions for all skill levels, '+'with a qualified coach',
+                        price: 100,
+                        image: 'images/basketball.png',
+                        availableSpaces: 5
+                    },
+                    {
+                        id: 1003,
+                        title: 'Swimming',
+                        description: 'Weekly <em>swimming</em> sessions for all skill levels, '+'with a qualified coach',
+                        price: 100,
+                        image: 'images/swimming.png',
+                        availableSpaces: 5
+                    },
+                {
+                        id: 1004,
+                        title: 'tuition(Math)',
+                        description: 'Weekly <em>tuition(Math)</em> sessions for all skill levels, '+'with a qualified coach',
+                        price: 100,
+                        image: 'images/tuition_math.png',
+                        availableSpaces: 5
+                }],
                     cart: []
                 },
                 methods: {
-                    addToCart: function () {
-                        this.cart.push(this.activity.id);
+                    addToCart: function (activity) {
+                        this.cart.push(activity.id);
+                        activity.availableSpaces = activity.availableSpaces - 1;
+                    },
+                    showCheckout() {
+                        this.showProduct = this.showProduct ? false : true;
                     }
                 },
                 computed: {//the Computed Property object
                     cartItemCount: function () {
                         return this.cart.length || '';
+                    },
+                    canAddToCart: function (activity) {
+                        return activity.availableSpaces > 0;
                     }
                 }
             });
         </script>
     </body>
 </html>
+
+
+
+<!-- We're continuing the Index.html build for my extracurricular activities Vue app.
+It's built in 5 parts, each committed separately:
+1. Mounting, CDN links, app script (committed)
+2. Activity display, add-to-cart button, cart count (committed)
+3. Inventory - availableSpaces, canAddToCart, disabled button (in the file, NOT committed yet)
+4. Switching between the activity list and checkout
+5. Checkout form - first name, last name, address, city, state, zip, gift, method, order summary
+Rules: set up one part at a time, let me make my changes, and only stage and commit when I say I'm done. Don't change the code, just split it into parts. Fill in real data, not blanks.
+Check git log and Index.html to see where we are.-->
