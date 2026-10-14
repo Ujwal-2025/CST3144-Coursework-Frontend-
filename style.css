@@ -272,6 +272,11 @@ header {
 
 /* ---------- sorting, location, icons, remove button, validation ---------- */
 
+/* location line on each card */
+.location {
+    color: #444;
+}
+
 /* small icon on the left of each cart row */
 .cart-icon {
     width: 60px;

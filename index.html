@@ -31,14 +31,15 @@
             </header>
             <main>
                 <div v-if="showProduct" class="activity-grid">
-                    <div v-for="activity in activity" v-bind:key="activity.id" class="activity-card">
+                    <div v-for="activity in activities" v-bind:key="activity.id" class="activity-card">
                         <figure class="card-image">
                             <!-- Font Awesome icon for the activity -->
                             <span class="card-icon" v-bind:class="activity.icon"></span>
                         </figure>
                         <div class="card-body">
-                            <h2 v-text="activity.title"></h2>
+                            <h2 v-text="activity.subject"></h2>
                             <p v-html="activity.description"></p>
+                            <p class="location"><span class="fa-solid fa-location-dot"></span> {{activity.location}}</p>
                             <p class="price">Price: ${{activity.price}}</p>
                             <p class="spaces">Available Spaces: {{activity.availableSpaces}}</p>
                             <button v-on:click="addToCart(activity)" v-if="canAddToCart(activity)" class="add-btn">Add to cart</button>
@@ -58,8 +59,9 @@
                             <li v-for="item in cartItems" v-bind:key="item.id" class="cart-item">
                                 <span class="cart-icon" v-bind:class="item.icon"></span>
                                 <div class="cart-item-info">
-                                    <strong>{{item.title}}</strong>
+                                    <strong>{{item.subject}}</strong>
                                     <span>Activity ID: {{item.id}}</span>
+                                    <span>Location: {{item.location}}</span>
                                     <span>Price per space: ${{item.price}}</span>
                                     <span>Spaces booked: {{item.quantity}}</span>
                                     <span>Spaces still available: {{item.availableSpaces}}</span>
@@ -150,38 +152,96 @@
                     // the key 'sitename' matches the value of 'v-text' earlier
                     sitename: 'Extracurricular Activities',
                     showProduct: true,
-                    activity: [{
+                    activities: [{
                         id: 1001,
-                        title: 'Football',
+                        subject: 'Football',
                         description: 'Lace up your boots and <em>own the pitch!</em> Sharpen your dribbling, passing and shooting '+'in fast-paced weekly matches with a qualified coach.',
+                        location: 'Hendon',
                         price: 100,
                         icon: 'fa-solid fa-futbol',
                         availableSpaces: 5
                     },
                     {
                         id: 1002,
-                        title: 'Basketball',
+                        subject: 'Basketball',
                         description: 'Shoot, dribble and <em>dunk your way to the top!</em> Build your skills and teamwork '+'on the court every week with a qualified coach.',
-                        price: 100,
+                        location: 'Colindale',
+                        price: 90,
                         icon: 'fa-solid fa-basketball',
                         availableSpaces: 5
                     },
                     {
                         id: 1003,
-                        title: 'Swimming',
+                        subject: 'Swimming',
                         description: 'Make a splash and <em>dive into something new!</em> From first strokes to faster laps, '+'gain confidence in the water with a qualified instructor.',
-                        price: 100,
+                        location: 'Brent Cross',
+                        price: 110,
                         icon: 'fa-solid fa-person-swimming',
                         availableSpaces: 5
                     },
-                {
+                    {
                         id: 1004,
-                        title: 'tuition(Math)',
+                        subject: 'Maths Tuition',
                         description: 'Turn tricky sums into <em>easy wins!</em> Boost your confidence and grades '+'with friendly weekly sessions from an experienced maths tutor.',
-                        price: 100,
+                        location: 'Golders Green',
+                        price: 80,
                         icon: 'fa-solid fa-calculator',
                         availableSpaces: 5
-                }],
+                    },
+                    {
+                        id: 1005,
+                        subject: 'Chess',
+                        description: 'Think ahead and <em>checkmate the competition!</em> Learn openings, tactics and strategy '+'in relaxed weekly games with an experienced player.',
+                        location: 'Finchley',
+                        price: 60,
+                        icon: 'fa-solid fa-chess',
+                        availableSpaces: 5
+                    },
+                    {
+                        id: 1006,
+                        subject: 'Music',
+                        description: 'Find your rhythm and <em>make some noise!</em> Try out instruments, read music '+'and play together in weekly sessions with a music teacher.',
+                        location: 'Mill Hill',
+                        price: 95,
+                        icon: 'fa-solid fa-music',
+                        availableSpaces: 5
+                    },
+                    {
+                        id: 1007,
+                        subject: 'Art',
+                        description: 'Grab a brush and <em>let your imagination run wild!</em> Explore drawing, painting '+'and sculpture in creative weekly classes with a local artist.',
+                        location: 'Edgware',
+                        price: 75,
+                        icon: 'fa-solid fa-palette',
+                        availableSpaces: 5
+                    },
+                    {
+                        id: 1008,
+                        subject: 'Coding',
+                        description: 'Build games, websites and <em>bring your ideas to life!</em> Learn to code step by step '+'in hands-on weekly sessions with a software developer.',
+                        location: 'Barnet',
+                        price: 120,
+                        icon: 'fa-solid fa-laptop-code',
+                        availableSpaces: 5
+                    },
+                    {
+                        id: 1009,
+                        subject: 'Science Club',
+                        description: 'Mix, measure and <em>discover how things work!</em> Get stuck into fun experiments '+'every week with a qualified science teacher.',
+                        location: 'Wembley',
+                        price: 85,
+                        icon: 'fa-solid fa-flask',
+                        availableSpaces: 5
+                    },
+                    {
+                        id: 1010,
+                        subject: 'Drama',
+                        description: 'Step into the spotlight and <em>steal the show!</em> Build confidence through acting, '+'improvisation and performance in weekly drama workshops.',
+                        location: 'Kilburn',
+                        price: 70,
+                        icon: 'fa-solid fa-masks-theater',
+                        availableSpaces: 5
+                    }],
                     order: {
                         firstName: '',
                         lastName: '',
@@ -229,11 +289,12 @@
                     },
                     // the activities in the cart, with how many of each were added
                     cartItems: function () {
-                        return this.activity
+                        return this.activities
                             .filter(activity => this.cart.includes(activity.id))
                             .map(activity => ({
                                 id: activity.id,
-                                title: activity.title,
+                                subject: activity.subject,
+                                location: activity.location,
                                 price: activity.price,
                                 icon: activity.icon,
                                 availableSpaces: activity.availableSpaces,
