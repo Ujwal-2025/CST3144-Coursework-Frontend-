@@ -6,6 +6,7 @@
         <title>Extracurricular Activities</title>
         <script src="https://cdn.jsdelivr.net/npm/vue@2.7.16/dist/vue.js"></script>
         <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.1/css/all.min.css" />
+        <link rel="stylesheet" href="style.css" />
     </head>
     <body>
         <!--Place where mounting happens-->
@@ -20,20 +21,22 @@
                 </button>
             </header>
             <main>
-                <div v-if="showProduct">
-                    <div v-for="activity in activity">
-                        <figure>
+                <div v-if="showProduct" class="activity-grid">
+                    <div v-for="activity in activity" v-bind:key="activity.id" class="activity-card">
+                        <figure class="card-image">
                             <!-- Font Awesome icon for the activity -->
                             <span class="card-icon" v-bind:class="activity.icon"></span>
                         </figure>
-                        <h2 v-text="activity.title"></h2>
-                        <p v-html="activity.description"></p>
-                        <p>Price: ${{activity.price}}</p>
-                        <p>Available Spaces: {{activity.availableSpaces}}</p>
-                        <button v-on:click="addToCart(activity)" v-if="canAddToCart(activity)">Add to cart</button>
-                        <button disabled="disabled" v-else>Add to cart</button>
-                        <span v-if="itemsLeft(activity) == 0">Out of stock!</span>
-                        <span v-else-if="itemsLeft(activity) < 5">Only {{ itemsLeft(activity) }} left in stock! - order soon</span>
+                        <div class="card-body">
+                            <h2 v-text="activity.title"></h2>
+                            <p v-html="activity.description"></p>
+                            <p class="price">Price: ${{activity.price}}</p>
+                            <p class="spaces">Available Spaces: {{activity.availableSpaces}}</p>
+                            <button v-on:click="addToCart(activity)" v-if="canAddToCart(activity)" class="add-btn">Add to cart</button>
+                            <button disabled="disabled" v-else class="add-btn">Add to cart</button>
+                            <span v-if="itemsLeft(activity) == 0" class="stock-msg">Out of stock!</span>
+                            <span v-else-if="itemsLeft(activity) < 5" class="stock-msg">Only {{ itemsLeft(activity) }} left in stock! - order soon</span>
+                        </div>
                     </div>
                 </div>
 

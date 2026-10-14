@@ -1,0 +1,134 @@
+/* makes width/height include padding, so boxes don't overflow */
+* {
+    box-sizing: border-box;
+}
+
+/* whole page */
+body {
+    margin: 0;
+    font-family: system-ui, sans-serif;
+    background: #f4f6f8;
+    color: #222;
+}
+
+/* top bar: title on the left, cart button on the right */
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px 32px;
+    background: #1e3a5f;
+    color: white;
+}
+
+header button {
+    background: white;
+    color: #1e3a5f;
+    border: none;
+    border-radius: 6px;
+    padding: 8px 16px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+/* keeps content centred and not too wide */
+main {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 24px 16px;
+}
+
+/* the grid that holds the boxes */
+.activity-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 20px;
+}
+
+/* each activity box */
+.activity-card {
+    background: white;
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    display: flex;
+    flex-direction: column;
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.activity-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.12);
+}
+
+/* icon area at the top of each box */
+.card-image {
+    margin: 0;
+    height: 160px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #e3eaf2;
+}
+
+/* the Font Awesome icon itself */
+.card-icon {
+    font-size: 4rem;
+    color: #1e3a5f;
+}
+
+/* text area inside each box */
+.card-body {
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+}
+
+.card-body h2 {
+    margin: 0 0 8px;
+    font-size: 1.2rem;
+}
+
+.card-body p {
+    margin: 4px 0;
+    font-size: 0.95rem;
+}
+
+.price {
+    font-weight: bold;
+    color: #1e3a5f;
+}
+
+.spaces {
+    color: #666;
+}
+
+/* add to cart button */
+.add-btn {
+    margin-top: auto;
+    padding: 10px;
+    border: none;
+    border-radius: 6px;
+    background: #2e7d32;
+    color: white;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.add-btn:hover {
+    background: #256528;
+}
+
+.add-btn:disabled {
+    background: #bbb;
+    cursor: not-allowed;
+}
+
+/* "only X left" / "out of stock" message */
+.stock-msg {
+    margin-top: 8px;
+    font-size: 0.85rem;
+    color: #c62828;
+    text-align: center;
+}
