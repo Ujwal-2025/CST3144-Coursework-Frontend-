@@ -83,10 +83,12 @@
                         <p>
                             <strong>First Name:</strong>
                             <input v-model.trim="order.firstName"/>
+                            <span v-if="order.firstName && !isFirstNameValid" class="error-msg">Letters only, please.</span>
                         </p>
                         <p>
                             <strong>Last Name:</strong>
                             <input v-model.trim="order.lastName"/>
+                            <span v-if="order.lastName && !isLastNameValid" class="error-msg">Letters only, please.</span>
                         </p>
                         <p>
                             <strong>Email:</strong>
@@ -94,7 +96,8 @@
                         </p>
                         <p>
                             <strong>Phone Number:</strong>
-                            <input v-model.trim="order.phone" type="number"/>
+                            <input v-model.trim="order.phone" type="tel"/>
+                            <span v-if="order.phone && !isPhoneValid" class="error-msg">Numbers only, please.</span>
                         </p>
                         <p>
                             <strong>Age Group:</strong>
@@ -112,7 +115,7 @@
                         </p>
                         <p>
                             <strong>Emergency Contact Number:</strong>
-                            <input v-model.trim="order.emergencyPhone" type="number"/>
+                            <input v-model.trim="order.emergencyPhone" type="tel"/>
                         </p>
                         <p><input type="checkbox" id="consent" value="true" v-model="order.consent" v-bind:true-value="order.giveConsent" v-bind:false-value="order.noConsent">
                         <label for="consent">I have parent/guardian consent (if under 18)</label></p>
@@ -130,7 +133,8 @@
                         <label for="card">Card</label>
                         <input type="radio" id="cash" value="Cash" v-model="order.payment">
                         <label for="cash">Cash at first session</label></p>
-                        <button v-on:click="submitForm" class="add-btn">Confirm Booking</button>
+                        <!-- always visible, only enabled once the name and phone are valid -->
+                        <button v-on:click="submitForm" class="add-btn" v-bind:disabled="!canCheckout">Confirm Booking</button>
                     </div>
 
                     <div class="checkout-box">
@@ -320,6 +324,21 @@
                     // total price of everything in the cart
                     cartTotal: function () {
                         return this.cartItems.reduce((total, item) => total + item.price * item.quantity, 0);
+                    },
+                    // names: letters only (checked with a regular expression)
+                    isFirstNameValid: function () {
+                        return /^[A-Za-z]+$/.test(this.order.firstName);
+                    },
+                    isLastNameValid: function () {
+                        return /^[A-Za-z]+$/.test(this.order.lastName);
+                    },
+                    // phone: numbers only
+                    isPhoneValid: function () {
+                        return /^[0-9]+$/.test(this.order.phone);
+                    },
+                    // the Confirm Booking button is only enabled when this is true
+                    canCheckout: function () {
+                        return this.isFirstNameValid && this.isLastNameValid && this.isPhoneValid && this.cart.length > 0;
                     }
                 }
             });

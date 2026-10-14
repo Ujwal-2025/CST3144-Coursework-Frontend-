@@ -316,3 +316,11 @@ header button:disabled {
     background: #c62828;
     color: white;
 }
+
+/* message under a field when its value is not valid */
+.error-msg {
+    display: block;
+    margin-top: 4px;
+    font-size: 0.85rem;
+    color: #c62828;
+}
