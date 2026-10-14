@@ -40,73 +40,97 @@
                     </div>
                 </div>
 
-                <div v-else>
-                    <h2>Book Your Activities</h2>
-                    <p>
-                        <strong>First Name:</strong>
-                        <input v-model.trim="order.firstName"/>
-                    </p>
-                    <p>
-                        <strong>Last Name:</strong>
-                        <input v-model.trim="order.lastName"/>
-                    </p>
-                    <p>
-                        <strong>Email:</strong>
-                        <input v-model.trim="order.email" type="email"/>
-                    </p>
-                    <p>
-                        <strong>Phone Number:</strong>
-                        <input v-model.trim="order.phone" type="number"/>
-                    </p>
-                    <p>
-                        <strong>Age Group:</strong>
-                        <select v-model="order.ageGroup">
-                        <option disabled value="">Age Group</option>
-                        <option v-bind:value="ageGroups.under11">Under 11</option>
-                        <option v-bind:value="ageGroups.age11to14">11 to 14</option>
-                        <option v-bind:value="ageGroups.age15to17">15 to 17</option>
-                        <option v-bind:value="ageGroups.adult">18 and over</option>
-                        </select>
-                    </p>
-                    <p>
-                        <strong>Emergency Contact Name:</strong>
-                        <input v-model.trim="order.emergencyName"/>
-                    </p>
-                    <p>
-                        <strong>Emergency Contact Number:</strong>
-                        <input v-model.trim="order.emergencyPhone" type="number"/>
-                    </p>
-                    <p><input type="checkbox" id="consent" value="true" v-model="order.consent" v-bind:true-value="order.giveConsent" v-bind:false-value="order.noConsent">
-                    <label for="consent">I have parent/guardian consent (if under 18)</label></p>
+                <div v-else class="checkout">
+                    <!-- Cart contents -->
+                    <div class="checkout-box">
+                        <h2>Your Cart</h2>
+                        <p v-if="cart.length === 0">Your cart is empty.</p>
+                        <ul v-else class="cart-list">
+                            <li v-for="item in cartItems" v-bind:key="item.id" class="cart-item">
+                                <span class="cart-icon" v-bind:class="item.icon"></span>
+                                <div class="cart-item-info">
+                                    <strong>{{item.title}}</strong>
+                                    <span>Activity ID: {{item.id}}</span>
+                                    <span>Price per space: ${{item.price}}</span>
+                                    <span>Spaces booked: {{item.quantity}}</span>
+                                    <span>Spaces still available: {{item.availableSpaces}}</span>
+                                </div>
+                                <span class="cart-item-total">${{item.quantity * item.price}}</span>
+                            </li>
+                        </ul>
+                        <p class="cart-total">Total: ${{cartTotal}}</p>
+                    </div>
 
-                    <p><strong>Experience Level:</strong>
-                    <input type="radio" id="beginner" value="Beginner" v-model="order.experience">
-                    <label for="beginner">Beginner</label>
-                    <input type="radio" id="intermediate" value="Intermediate" v-model="order.experience">
-                    <label for="intermediate">Intermediate</label>
-                    <input type="radio" id="advanced" value="Advanced" v-model="order.experience">
-                    <label for="advanced">Advanced</label></p>
+                    <div class="checkout-box">
+                        <h2>Book Your Activities</h2>
+                        <p>
+                            <strong>First Name:</strong>
+                            <input v-model.trim="order.firstName"/>
+                        </p>
+                        <p>
+                            <strong>Last Name:</strong>
+                            <input v-model.trim="order.lastName"/>
+                        </p>
+                        <p>
+                            <strong>Email:</strong>
+                            <input v-model.trim="order.email" type="email"/>
+                        </p>
+                        <p>
+                            <strong>Phone Number:</strong>
+                            <input v-model.trim="order.phone" type="number"/>
+                        </p>
+                        <p>
+                            <strong>Age Group:</strong>
+                            <select v-model="order.ageGroup">
+                            <option disabled value="">Age Group</option>
+                            <option v-bind:value="ageGroups.under11">Under 11</option>
+                            <option v-bind:value="ageGroups.age11to14">11 to 14</option>
+                            <option v-bind:value="ageGroups.age15to17">15 to 17</option>
+                            <option v-bind:value="ageGroups.adult">18 and over</option>
+                            </select>
+                        </p>
+                        <p>
+                            <strong>Emergency Contact Name:</strong>
+                            <input v-model.trim="order.emergencyName"/>
+                        </p>
+                        <p>
+                            <strong>Emergency Contact Number:</strong>
+                            <input v-model.trim="order.emergencyPhone" type="number"/>
+                        </p>
+                        <p><input type="checkbox" id="consent" value="true" v-model="order.consent" v-bind:true-value="order.giveConsent" v-bind:false-value="order.noConsent">
+                        <label for="consent">I have parent/guardian consent (if under 18)</label></p>
 
-                    <p><strong>Payment Method:</strong>
-                    <input type="radio" id="card" value="Card" v-model="order.payment">
-                    <label for="card">Card</label>
-                    <input type="radio" id="cash" value="Cash" v-model="order.payment">
-                    <label for="cash">Cash at first session</label></p>
-                    <button v-on:click="submitForm">Confirm Booking</button>
+                        <p><strong>Experience Level:</strong>
+                        <input type="radio" id="beginner" value="Beginner" v-model="order.experience">
+                        <label for="beginner">Beginner</label>
+                        <input type="radio" id="intermediate" value="Intermediate" v-model="order.experience">
+                        <label for="intermediate">Intermediate</label>
+                        <input type="radio" id="advanced" value="Advanced" v-model="order.experience">
+                        <label for="advanced">Advanced</label></p>
 
-                    <!-- Display Booking Information -->
-                    <h2>Booking Information</h2>
-                    <p>First Name: {{order.firstName}}</p>
-                    <p>Last Name: {{order.lastName}}</p>
-                    <p>Email: {{order.email}}</p>
-                    <p>Phone Number: {{order.phone}}</p>
-                    <p>Age Group: {{order.ageGroup}}</p>
-                    <p>Emergency Contact Name: {{order.emergencyName}}</p>
-                    <p>Emergency Contact Number: {{order.emergencyPhone}}</p>
-                    <p>Parent/Guardian Consent: {{order.consent}}</p>
-                    <p>Experience Level: {{order.experience}}</p>
-                    <p>Payment Method: {{order.payment}}</p>
-                    <p>Activities Booked: {{cartItemCount}}</p>
+                        <p><strong>Payment Method:</strong>
+                        <input type="radio" id="card" value="Card" v-model="order.payment">
+                        <label for="card">Card</label>
+                        <input type="radio" id="cash" value="Cash" v-model="order.payment">
+                        <label for="cash">Cash at first session</label></p>
+                        <button v-on:click="submitForm" class="add-btn">Confirm Booking</button>
+                    </div>
+
+                    <div class="checkout-box">
+                        <!-- Display Booking Information -->
+                        <h2>Booking Information</h2>
+                        <p>First Name: {{order.firstName}}</p>
+                        <p>Last Name: {{order.lastName}}</p>
+                        <p>Email: {{order.email}}</p>
+                        <p>Phone Number: {{order.phone}}</p>
+                        <p>Age Group: {{order.ageGroup}}</p>
+                        <p>Emergency Contact Name: {{order.emergencyName}}</p>
+                        <p>Emergency Contact Number: {{order.emergencyPhone}}</p>
+                        <p>Parent/Guardian Consent: {{order.consent}}</p>
+                        <p>Experience Level: {{order.experience}}</p>
+                        <p>Payment Method: {{order.payment}}</p>
+                        <p>Activities Booked: {{cartItemCount}}</p>
+                    </div>
                 </div>
             </main>
         </div>
@@ -193,6 +217,23 @@
                 computed: {//the Computed Property object
                     cartItemCount: function () {
                         return this.cart.length || '';
+                    },
+                    // the activities in the cart, with how many of each were added
+                    cartItems: function () {
+                        return this.activity
+                            .filter(activity => this.cart.includes(activity.id))
+                            .map(activity => ({
+                                id: activity.id,
+                                title: activity.title,
+                                price: activity.price,
+                                icon: activity.icon,
+                                availableSpaces: activity.availableSpaces,
+                                quantity: this.cart.filter(id => id === activity.id).length
+                            }));
+                    },
+                    // total price of everything in the cart
+                    cartTotal: function () {
+                        return this.cartItems.reduce((total, item) => total + item.price * item.quantity, 0);
                     }
                 }
             });

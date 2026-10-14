@@ -132,3 +132,97 @@ main {
     color: #c62828;
     text-align: center;
 }
+
+/* ---------- checkout page ---------- */
+
+/* stacks the boxes and keeps them a readable width */
+.checkout {
+    max-width: 600px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+/* each white box on the checkout page */
+.checkout-box {
+    background: white;
+    border-radius: 10px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    padding: 20px 24px;
+}
+
+.checkout-box h2 {
+    margin-top: 0;
+    color: #1e3a5f;
+}
+
+/* text boxes and dropdown: full width (but not radios/checkbox) */
+.checkout-box input:not([type="radio"]):not([type="checkbox"]),
+.checkout-box select {
+    display: block;
+    width: 100%;
+    margin-top: 4px;
+    padding: 8px 10px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    font-size: 0.95rem;
+}
+
+/* full-width confirm button */
+.checkout-box .add-btn {
+    width: 100%;
+    margin-top: 12px;
+}
+
+/* cart list */
+.cart-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.cart-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid #eee;
+}
+
+.cart-item-info {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+}
+
+.cart-item-info span {
+    color: #666;
+    font-size: 0.9rem;
+}
+
+.cart-item-total {
+    font-weight: bold;
+}
+
+.cart-total {
+    text-align: right;
+    font-size: 1.1rem;
+    font-weight: bold;
+    margin-bottom: 0;
+}
+
+/* ---------- sorting, location, icons, remove button, validation ---------- */
+
+/* small icon on the left of each cart row */
+.cart-icon {
+    width: 60px;
+    height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.8rem;
+    background: #e3eaf2;
+    color: #1e3a5f;
+    border-radius: 6px;
+}
