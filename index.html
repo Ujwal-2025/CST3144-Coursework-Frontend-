@@ -17,7 +17,8 @@
                     <h1 v-text="sitename"></h1>
                     <span v-if="!showProduct" class="page-tag">Checkout</span>
                 </div>
-                <button v-on:click="showCheckout">
+                <!-- disabled on the activities page until something is in the cart; always enabled on the checkout page so the user can go back -->
+                <button v-on:click="showCheckout" v-bind:disabled="showProduct && cart.length === 0">
                     <template v-if="showProduct">
                         <!--'cartItemCount' is used the same way as a data property. -->
                         {{cartItemCount}}

@@ -272,6 +272,12 @@ header {
 
 /* ---------- sorting, location, icons, remove button, validation ---------- */
 
+/* header cart button while the cart is empty */
+header button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
 /* location line on each card */
 .location {
     color: #444;
