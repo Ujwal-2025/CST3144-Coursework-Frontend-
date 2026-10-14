@@ -136,22 +136,6 @@
                         <!-- always visible, only enabled once the name and phone are valid -->
                         <button v-on:click="submitForm" class="add-btn" v-bind:disabled="!canCheckout">Confirm Booking</button>
                     </div>
-
-                    <div class="checkout-box">
-                        <!-- Display Booking Information -->
-                        <h2>Booking Information</h2>
-                        <p>First Name: {{order.firstName}}</p>
-                        <p>Last Name: {{order.lastName}}</p>
-                        <p>Email: {{order.email}}</p>
-                        <p>Phone Number: {{order.phone}}</p>
-                        <p>Age Group: {{order.ageGroup}}</p>
-                        <p>Emergency Contact Name: {{order.emergencyName}}</p>
-                        <p>Emergency Contact Number: {{order.emergencyPhone}}</p>
-                        <p>Parent/Guardian Consent: {{order.consent}}</p>
-                        <p>Experience Level: {{order.experience}}</p>
-                        <p>Payment Method: {{order.payment}}</p>
-                        <p>Activities Booked: {{cartItemCount}}</p>
-                    </div>
                 </div>
             </main>
         </div>
