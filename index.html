@@ -23,8 +23,8 @@
                 <div v-if="showProduct">
                     <div v-for="activity in activity">
                         <figure>
-                            <!-- only rendered once an image path is set in 'activity.image' -->
-                            <img v-if="activity.image" v-bind:src="activity.image" v-bind:alt="activity.title">
+                            <!-- Font Awesome icon for the activity -->
+                            <span class="card-icon" v-bind:class="activity.icon"></span>
                         </figure>
                         <h2 v-text="activity.title"></h2>
                         <p v-html="activity.description"></p>
@@ -119,7 +119,7 @@
                         title: 'Football',
                         description: 'Lace up your boots and <em>own the pitch!</em> Sharpen your dribbling, passing and shooting '+'in fast-paced weekly matches with a qualified coach.',
                         price: 100,
-                        image: 'images/football.png',
+                        icon: 'fa-solid fa-futbol',
                         availableSpaces: 5
                     },
                     {
@@ -127,7 +127,7 @@
                         title: 'Basketball',
                         description: 'Shoot, dribble and <em>dunk your way to the top!</em> Build your skills and teamwork '+'on the court every week with a qualified coach.',
                         price: 100,
-                        image: 'images/basketball.jpeg',
+                        icon: 'fa-solid fa-basketball',
                         availableSpaces: 5
                     },
                     {
@@ -135,7 +135,7 @@
                         title: 'Swimming',
                         description: 'Make a splash and <em>dive into something new!</em> From first strokes to faster laps, '+'gain confidence in the water with a qualified instructor.',
                         price: 100,
-                        image: 'images/swimming.jpeg',
+                        icon: 'fa-solid fa-person-swimming',
                         availableSpaces: 5
                     },
                 {
@@ -143,7 +143,7 @@
                         title: 'tuition(Math)',
                         description: 'Turn tricky sums into <em>easy wins!</em> Boost your confidence and grades '+'with friendly weekly sessions from an experienced maths tutor.',
                         price: 100,
-                        image: 'images/tuition_math.jpeg',
+                        icon: 'fa-solid fa-calculator',
                         availableSpaces: 5
                 }],
                     order: {
