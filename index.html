@@ -42,10 +42,10 @@
                             <p class="location"><span class="fa-solid fa-location-dot"></span> {{activity.location}}</p>
                             <p class="price">Price: ${{activity.price}}</p>
                             <p class="spaces">Available Spaces: {{activity.availableSpaces}}</p>
-                            <button v-on:click="addToCart(activity)" v-if="canAddToCart(activity)" class="add-btn">Add to cart</button>
-                            <button disabled="disabled" v-else class="add-btn">Add to cart</button>
-                            <span v-if="itemsLeft(activity) == 0" class="stock-msg">Out of stock!</span>
-                            <span v-else-if="itemsLeft(activity) < 5" class="stock-msg">Only {{ itemsLeft(activity) }} left in stock! - order soon</span>
+                            <!-- always visible, only enabled while there are spaces left -->
+                            <button class="add-btn" v-on:click="addToCart(activity)" v-bind:disabled="!canAddToCart(activity)">Add to cart</button>
+                            <span v-if="itemsLeft(activity) == 0" class="stock-msg">Fully booked!</span>
+                            <span v-else-if="itemsLeft(activity) < 5" class="stock-msg">Only {{ itemsLeft(activity) }} left - book soon!</span>
                         </div>
                     </div>
                 </div>
