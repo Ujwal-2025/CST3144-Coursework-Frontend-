@@ -67,7 +67,12 @@
                                     <span>Spaces booked: {{item.quantity}}</span>
                                     <span>Spaces still available: {{item.availableSpaces}}</span>
                                 </div>
-                                <span class="cart-item-total">${{item.quantity * item.price}}</span>
+                                <div class="cart-item-side">
+                                    <span class="cart-item-total">${{item.quantity * item.price}}</span>
+                                    <button class="remove-btn" v-on:click="removeFromCart(item.id)">
+                                        <span class="fa-solid fa-trash"></span> Remove
+                                    </button>
+                                </div>
                             </li>
                         </ul>
                         <p class="cart-total">Total: ${{cartTotal}}</p>
@@ -269,6 +274,16 @@
                     addToCart: function (activity) {
                         this.cart.push(activity.id);
                         activity.availableSpaces = activity.availableSpaces - 1;
+                    },
+                    // takes one space of this activity out of the cart and gives it back to the activity
+                    removeFromCart: function (id) {
+                        var index = this.cart.indexOf(id);
+                        if (index === -1) {
+                            return;
+                        }
+                        this.cart.splice(index, 1);
+                        var activity = this.activities.find(activity => activity.id === id);
+                        activity.availableSpaces = activity.availableSpaces + 1;
                     },
                     showCheckout() {
                         this.showProduct = this.showProduct ? false : true;

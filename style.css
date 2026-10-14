@@ -295,3 +295,24 @@ header button:disabled {
     color: #1e3a5f;
     border-radius: 6px;
 }
+
+/* price and remove button on the right of each cart row */
+.cart-item-side {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 8px;
+}
+.remove-btn {
+    padding: 6px 10px;
+    border: 1px solid #c62828;
+    border-radius: 6px;
+    background: white;
+    color: #c62828;
+    font-weight: bold;
+    cursor: pointer;
+}
+.remove-btn:hover {
+    background: #c62828;
+    color: white;
+}
