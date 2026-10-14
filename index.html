@@ -30,7 +30,10 @@
                         <p v-html="activity.description"></p>
                         <p>Price: ${{activity.price}}</p>
                         <p>Available Spaces: {{activity.availableSpaces}}</p>
-                        <button v-on:click="addToCart(activity)" v-bind:disabled="!canAddToCart">Add to Cart</button>
+                        <button v-on:click="addToCart(activity)" v-if="canAddToCart(activity)">Add to cart</button>
+                        <button disabled="disabled" v-else>Add to cart</button>
+                        <span v-if="itemsLeft(activity) == 0">Out of stock!</span>
+                        <span v-else-if="itemsLeft(activity) < 5">Only {{ itemsLeft(activity) }} left in stock! - order soon</span>
                     </div>
                 </div>
 
@@ -175,29 +178,21 @@
                     },
                     submitForm() {
                         alert('Booking confirmed!');
+                    },
+                    canAddToCart: function (activity) {
+                        return activity.availableSpaces > 0;
+                    },
+                    // spaces left for this activity ('addToCart' already takes one off each time)
+                    itemsLeft: function (activity) {
+                        return activity.availableSpaces;
                     }
                 },
                 computed: {//the Computed Property object
                     cartItemCount: function () {
                         return this.cart.length || '';
-                    },
-                    canAddToCart: function (activity) {
-                        return activity.availableSpaces > 0;
                     }
                 }
             });
         </script>
     </body>
 </html>
-
-
-
-<!-- We're continuing the Index.html build for my extracurricular activities Vue app.
-It's built in 5 parts, each committed separately:
-1. Mounting, CDN links, app script (committed)
-2. Activity display, add-to-cart button, cart count (committed)
-3. Inventory - availableSpaces, canAddToCart, disabled button (in the file, NOT committed yet)
-4. Switching between the activity list and checkout
-5. Checkout form - first name, last name, address, city, state, zip, gift, method, order summary
-Rules: set up one part at a time, let me make my changes, and only stage and commit when I say I'm done. Don't change the code, just split it into parts. Fill in real data, not blanks.
-Check git log and Index.html to see where we are.-->
