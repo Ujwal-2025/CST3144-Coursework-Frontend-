@@ -211,6 +211,64 @@ main {
     font-weight: bold;
     margin-bottom: 0;
 }
+/* ---------- checkout theme ---------- */
+/* everything below only applies while #app has the 'checkout-mode' class (set by Vue on the checkout page) */
+
+#app {
+    min-height: 100vh;
+    transition: background 0.3s;
+}
+
+header {
+    transition: background 0.3s;
+}
+
+/* title and "Checkout" tag side by side */
+.header-title {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+/* small "Checkout" label next to the site name */
+.page-tag {
+    background: rgba(255, 255, 255, 0.2);
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 0.85rem;
+    font-weight: bold;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+}
+
+/* page background: light green tint instead of grey */
+.checkout-mode {
+    background: #eef6f1;
+}
+
+/* header: deep green instead of navy */
+.checkout-mode header {
+    background: #14532d;
+}
+.checkout-mode header button {
+    color: #14532d;
+}
+
+/* green strip along the top of each checkout box */
+.checkout-mode .checkout-box {
+    border-top: 4px solid #2e7d32;
+}
+.checkout-mode .checkout-box h2 {
+    color: #14532d;
+}
+
+/* green outline when typing in a field */
+.checkout-mode .checkout-box input:focus,
+.checkout-mode .checkout-box select:focus {
+    outline: none;
+    border-color: #2e7d32;
+    box-shadow: 0 0 0 3px rgba(46, 125, 50, 0.2);
+}
 
 /* ---------- sorting, location, icons, remove button, validation ---------- */
 

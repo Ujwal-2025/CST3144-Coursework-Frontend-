@@ -10,14 +10,23 @@
     </head>
     <body>
         <!--Place where mounting happens-->
-        <div id="app">
+        <!-- 'checkout-mode' is added while on the checkout page, which switches the colour theme in style.css -->
+        <div id="app" v-bind:class="{ 'checkout-mode': !showProduct }">
             <header>
-                <h1 v-text="sitename"></h1>
+                <div class="header-title">
+                    <h1 v-text="sitename"></h1>
+                    <span v-if="!showProduct" class="page-tag">Checkout</span>
+                </div>
                 <button v-on:click="showCheckout">
-                    <!--'cartItemCount' is used the same way as a data property. -->
-                    {{cartItemCount}}
-                    <!-- cart icon-->
-                    <span class="fa-solid fa-cart-shopping"></span>Cart
+                    <template v-if="showProduct">
+                        <!--'cartItemCount' is used the same way as a data property. -->
+                        {{cartItemCount}}
+                        <!-- cart icon-->
+                        <span class="fa-solid fa-cart-shopping"></span>Cart
+                    </template>
+                    <template v-else>
+                        <span class="fa-solid fa-arrow-left"></span> Back to Activities
+                    </template>
                 </button>
             </header>
             <main>
