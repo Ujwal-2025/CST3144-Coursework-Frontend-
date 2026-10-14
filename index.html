@@ -31,22 +31,40 @@
                 </button>
             </header>
             <main>
-                <div v-if="showProduct" class="activity-grid">
-                    <div v-for="activity in activities" v-bind:key="activity.id" class="activity-card">
-                        <figure class="card-image">
-                            <!-- Font Awesome icon for the activity -->
-                            <span class="card-icon" v-bind:class="activity.icon"></span>
-                        </figure>
-                        <div class="card-body">
-                            <h2 v-text="activity.subject"></h2>
-                            <p v-html="activity.description"></p>
-                            <p class="location"><span class="fa-solid fa-location-dot"></span> {{activity.location}}</p>
-                            <p class="price">Price: ${{activity.price}}</p>
-                            <p class="spaces">Available Spaces: {{activity.availableSpaces}}</p>
-                            <!-- always visible, only enabled while there are spaces left -->
-                            <button class="add-btn" v-on:click="addToCart(activity)" v-bind:disabled="!canAddToCart(activity)">Add to cart</button>
-                            <span v-if="itemsLeft(activity) == 0" class="stock-msg">Fully booked!</span>
-                            <span v-else-if="itemsLeft(activity) < 5" class="stock-msg">Only {{ itemsLeft(activity) }} left - book soon!</span>
+                <div v-if="showProduct">
+                    <!-- Sort controls -->
+                    <div class="sort-bar">
+                        <label for="sortAttribute"><strong>Sort by:</strong></label>
+                        <select id="sortAttribute" v-model="sortAttribute">
+                            <option value="subject">Subject</option>
+                            <option value="location">Location</option>
+                            <option value="price">Price</option>
+                            <option value="availableSpaces">Spaces</option>
+                        </select>
+
+                        <input type="radio" id="ascending" value="ascending" v-model="sortOrder">
+                        <label for="ascending">Ascending</label>
+                        <input type="radio" id="descending" value="descending" v-model="sortOrder">
+                        <label for="descending">Descending</label>
+                    </div>
+
+                    <div class="activity-grid">
+                        <div v-for="activity in sortedActivities" v-bind:key="activity.id" class="activity-card">
+                            <figure class="card-image">
+                                <!-- Font Awesome icon for the activity -->
+                                <span class="card-icon" v-bind:class="activity.icon"></span>
+                            </figure>
+                            <div class="card-body">
+                                <h2 v-text="activity.subject"></h2>
+                                <p v-html="activity.description"></p>
+                                <p class="location"><span class="fa-solid fa-location-dot"></span> {{activity.location}}</p>
+                                <p class="price">Price: ${{activity.price}}</p>
+                                <p class="spaces">Available Spaces: {{activity.availableSpaces}}</p>
+                                <!-- always visible, only enabled while there are spaces left -->
+                                <button class="add-btn" v-on:click="addToCart(activity)" v-bind:disabled="!canAddToCart(activity)">Add to cart</button>
+                                <span v-if="itemsLeft(activity) == 0" class="stock-msg">Fully booked!</span>
+                                <span v-else-if="itemsLeft(activity) < 5" class="stock-msg">Only {{ itemsLeft(activity) }} left - book soon!</span>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -146,6 +164,9 @@
                     // the key 'sitename' matches the value of 'v-text' earlier
                     sitename: 'Extracurricular Activities',
                     showProduct: true,
+                    // which attribute to sort by, and in which direction
+                    sortAttribute: 'subject',
+                    sortOrder: 'ascending',
                     activities: [{
                         id: 1001,
                         subject: 'Football',
@@ -290,6 +311,21 @@
                 computed: {//the Computed Property object
                     cartItemCount: function () {
                         return this.cart.length || '';
+                    },
+                    // a sorted copy of the activities, based on the sort dropdown and ascending/descending choice
+                    sortedActivities: function () {
+                        var attribute = this.sortAttribute;
+                        var direction = this.sortOrder === 'ascending' ? 1 : -1;
+                        // slice() makes a copy, so the original 'activities' array is not reordered
+                        return this.activities.slice().sort(function (a, b) {
+                            if (a[attribute] > b[attribute]) {
+                                return direction;
+                            }
+                            if (a[attribute] < b[attribute]) {
+                                return -direction;
+                            }
+                            return 0;
+                        });
                     },
                     // the activities in the cart, with how many of each were added
                     cartItems: function () {
