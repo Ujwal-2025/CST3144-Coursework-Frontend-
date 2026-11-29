@@ -49,7 +49,7 @@
                     </div>
 
                     <div class="activity-grid">
-                        <div v-for="activity in sortedActivities" v-bind:key="activity.id" class="activity-card">
+                        <div v-for="activity in sortedActivities" v-bind:key="activity._id" class="activity-card">
                             <figure class="card-image">
                                 <!-- Font Awesome icon for the activity -->
                                 <span class="card-icon" v-bind:class="activity.icon"></span>
@@ -75,11 +75,10 @@
                         <h2>Your Cart</h2>
                         <p v-if="cart.length === 0">Your cart is empty.</p>
                         <ul v-else class="cart-list">
-                            <li v-for="item in cartItems" v-bind:key="item.id" class="cart-item">
+                            <li v-for="item in cartItems" v-bind:key="item._id" class="cart-item">
                                 <span class="cart-icon" v-bind:class="item.icon"></span>
                                 <div class="cart-item-info">
                                     <strong>{{item.subject}}</strong>
-                                    <span>Activity ID: {{item.id}}</span>
                                     <span>Location: {{item.location}}</span>
                                     <span>Price per space: ${{item.price}}</span>
                                     <span>Spaces booked: {{item.quantity}}</span>
@@ -87,7 +86,7 @@
                                 </div>
                                 <div class="cart-item-side">
                                     <span class="cart-item-total">${{item.quantity * item.price}}</span>
-                                    <button class="remove-btn" v-on:click="removeFromCart(item.id)">
+                                    <button class="remove-btn" v-on:click="removeFromCart(item._id)">
                                         <span class="fa-solid fa-trash"></span> Remove
                                     </button>
                                 </div>
@@ -197,7 +196,7 @@
                 },
                 methods: {
                     addToCart: function (activity) {
-                        this.cart.push(activity.id);
+                        this.cart.push(activity._id);
                         activity.availableSpaces = activity.availableSpaces - 1;
                     },
                     // takes one space of this activity out of the cart and gives it back to the activity
@@ -207,7 +206,7 @@
                             return;
                         }
                         this.cart.splice(index, 1);
-                        var activity = this.activities.find(activity => activity.id === id);
+                        var activity = this.activities.find(activity => activity._id === id);
                         activity.availableSpaces = activity.availableSpaces + 1;
                     },
                     showCheckout() {
@@ -227,7 +226,7 @@
                             experience: this.order.experience,
                             payment: this.order.payment,
                             // which activities were booked, and how many spaces of each
-                            activities: this.cartItems.map(item => ({ id: item.id, spaces: item.quantity })),
+                            activities: this.cartItems.map(item => ({ id: item._id, spaces: item.quantity })),
                             total: this.cartTotal
                         };
 
@@ -242,11 +241,10 @@
                                     function (json) {
                                         // PUT: only the field that changes is sent ('addToCart' already took the spaces off)
                                         webstore.cartItems.forEach(function (item) {
-                                            var activity = webstore.activities.find(activity => activity.id === item.id);
-                                            fetch(API_URL + '/lessons/' + activity._id, {
+                                            fetch(API_URL + '/lessons/' + item._id, {
                                                 method: 'PUT',
                                                 headers: { 'Content-Type': 'application/json' },
-                                                body: JSON.stringify({ availableSpaces: activity.availableSpaces })
+                                                body: JSON.stringify({ availableSpaces: item.availableSpaces })
                                             });
                                         });
                                         alert('Booking confirmed!');
@@ -295,15 +293,15 @@
                     // the activities in the cart, with how many of each were added
                     cartItems: function () {
                         return this.activities
-                            .filter(activity => this.cart.includes(activity.id))
+                            .filter(activity => this.cart.includes(activity._id))
                             .map(activity => ({
-                                id: activity.id,
+                                _id: activity._id,
                                 subject: activity.subject,
                                 location: activity.location,
                                 price: activity.price,
                                 icon: activity.icon,
                                 availableSpaces: activity.availableSpaces,
-                                quantity: this.cart.filter(id => id === activity.id).length
+                                quantity: this.cart.filter(id => id === activity._id).length
                             }));
                     },
                     // total price of everything in the cart
