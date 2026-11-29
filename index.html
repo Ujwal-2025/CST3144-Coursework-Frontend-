@@ -58,7 +58,8 @@
                             </figure>
                             <div class="card-body">
                                 <h2 v-text="activity.subject"></h2>
-                                <p v-html="activity.description"></p>
+                                <!-- v-text shows the description as plain text (v-html would run any HTML stored in the database) -->
+                                <p v-text="activity.description"></p>
                                 <p class="location"><span class="fa-solid fa-location-dot"></span> {{activity.location}}</p>
                                 <p class="price">Price: £{{activity.price}}</p>
                                 <p class="spaces">Available Spaces: {{activity.availableSpaces}}</p>
