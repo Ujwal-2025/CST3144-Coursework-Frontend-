@@ -225,8 +225,9 @@
                             consent: this.order.consent,
                             experience: this.order.experience,
                             payment: this.order.payment,
-                            // which activities were booked, and how many spaces of each
-                            activities: this.cartItems.map(item => ({ id: item._id, spaces: item.quantity })),
+                            // which lessons were booked (their MongoDB _id), and how many spaces of each.
+                            // An array, because one order can contain several different lessons.
+                            lessons: this.cartItems.map(item => ({ lessonId: item._id, spaces: item.quantity })),
                             total: this.cartTotal
                         };
 
