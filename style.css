@@ -343,3 +343,9 @@ header button:disabled {
     font-size: 0.85rem;
     color: #c62828;
 }
+
+/* "Loading lessons..." / error message above the lessons */
+.status-msg {
+    text-align: center;
+    font-size: 1rem;
+}

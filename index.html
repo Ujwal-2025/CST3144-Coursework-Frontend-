@@ -32,6 +32,8 @@
             </header>
             <main>
                 <div v-if="showProduct">
+                    <p v-if="loading" class="status-msg">Loading lessons...</p>
+                    <p v-if="errorMessage" class="status-msg error-msg">{{errorMessage}}</p>
                     <!-- Sort controls -->
                     <div class="sort-bar">
                         <label for="sortAttribute"><strong>Sort by:</strong></label>
@@ -172,6 +174,10 @@
                     sortOrder: 'ascending',
                     // the activities are fetched from the server when the page opens - see 'created' below
                     activities: [],
+                    // true until the first GET /lessons has answered (the free Render server can take a while to wake up)
+                    loading: true,
+                    // shown on the page if the lessons could not be loaded
+                    errorMessage: '',
                     order: {
                         firstName: '',
                         lastName: '',
@@ -236,22 +242,36 @@
                             method: 'POST',
                             headers: { 'Content-Type': 'application/json' },
                             body: JSON.stringify(newOrder)
-                        }).then(
-                            function (response) {
-                                response.json().then(
-                                    function (json) {
-                                        // PUT: only the field that changes is sent ('addToCart' already took the spaces off)
-                                        webstore.cartItems.forEach(function (item) {
-                                            fetch(API_URL + '/lessons/' + item._id, {
-                                                method: 'PUT',
-                                                headers: { 'Content-Type': 'application/json' },
-                                                body: JSON.stringify({ availableSpaces: item.availableSpaces })
-                                            });
-                                        });
-                                        alert('Booking confirmed!');
-                                        webstore.cart = [];
-                                    });
+                        }).then(function (response) {
+                            // response.ok is false for an error status (400, 404, 500...): stop here,
+                            // so the spaces are not changed and the cart is not emptied
+                            if (!response.ok) {
+                                return response.json().then(function (json) {
+                                    throw new Error(json.error || 'The order could not be saved');
+                                });
+                            }
+                            // PUT: send the NEW number of spaces of each booked lesson ('addToCart' already took them off)
+                            var updates = webstore.cartItems.map(function (item) {
+                                return fetch(API_URL + '/lessons/' + item._id, {
+                                    method: 'PUT',
+                                    headers: { 'Content-Type': 'application/json' },
+                                    body: JSON.stringify({ availableSpaces: item.availableSpaces })
+                                }).then(function (putResponse) {
+                                    if (!putResponse.ok) {
+                                        throw new Error('The spaces for ' + item.subject + ' could not be updated');
+                                    }
+                                });
                             });
+                            // Promise.all waits until EVERY PUT has finished
+                            return Promise.all(updates);
+                        }).then(function () {
+                            // only reached when the POST and all the PUTs worked
+                            alert('Booking confirmed!');
+                            webstore.cart = [];
+                        }).catch(function (error) {
+                            // any error above (or the server being down) ends up here
+                            alert('Booking failed, please try again. (' + error.message + ')');
+                        });
                     },
                     canAddToCart: function (activity) {
                         return activity.availableSpaces > 0;
@@ -262,15 +282,22 @@
                     }
                 },
                 created: function () { // this function will be run automatically when creating the Vue instance
-                    fetch(API_URL + '/lessons').then(
-                        function (response) {
-                            response.json().then(
-                                function (json) {
-                                    // save the returned JSON array to 'activities'
-                                    // note that we used 'webstore.activities' instead of 'this.activities'
-                                    webstore.activities = json;
-                                });
-                        });
+                    fetch(API_URL + '/lessons').then(function (response) {
+                        if (!response.ok) {
+                            throw new Error('Server replied ' + response.status);
+                        }
+                        // response.json() also returns a promise, so it is returned and handled by the next 'then'
+                        return response.json();
+                    }).then(function (json) {
+                        // save the returned JSON array to 'activities'
+                        // note that we used 'webstore.activities' instead of 'this.activities'
+                        webstore.activities = json;
+                        webstore.loading = false;
+                    }).catch(function () {
+                        // the server is down or unreachable: show a friendly message instead of an empty page
+                        webstore.loading = false;
+                        webstore.errorMessage = 'Sorry, the lessons could not be loaded. Please try again later.';
+                    });
                 },
                 computed: {//the Computed Property object
                     cartItemCount: function () {
