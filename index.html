@@ -53,11 +53,12 @@
                     <div class="activity-grid">
                         <div v-for="activity in sortedActivities" v-bind:key="activity._id" class="activity-card">
                             <figure class="card-image">
-                                <!-- Font Awesome icon for the activity -->
-                                <span class="card-icon" v-bind:class="activity.icon"></span>
+                                <!-- the picture is served by the Express.js static file middleware: GET /images/<file name> -->
+                                <img v-bind:src="imageUrl(activity)" v-bind:alt="activity.subject">
                             </figure>
                             <div class="card-body">
-                                <h2 v-text="activity.subject"></h2>
+                                <!-- Font Awesome icon for the activity, next to its subject -->
+                                <h2><span class="card-icon" v-bind:class="activity.icon"></span> {{activity.subject}}</h2>
                                 <!-- v-text shows the description as plain text (v-html would run any HTML stored in the database) -->
                                 <p v-text="activity.description"></p>
                                 <p class="location"><span class="fa-solid fa-location-dot"></span> {{activity.location}}</p>
@@ -289,6 +290,10 @@
                         this.order.consent = this.order.noConsent;
                         this.order.experience = 'Beginner';
                         this.order.payment = 'Card';
+                    },
+                    // full address of a lesson's picture on the server, e.g. https://.../images/football.png
+                    imageUrl: function (activity) {
+                        return API_URL + '/images/' + activity.image;
                     },
                     canAddToCart: function (activity) {
                         return activity.availableSpaces > 0;

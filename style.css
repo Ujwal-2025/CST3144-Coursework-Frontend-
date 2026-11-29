@@ -71,10 +71,17 @@ main {
     background: #e3eaf2;
 }
 
-/* the Font Awesome icon itself */
+/* the lesson picture fills the top of the box */
+.card-image img {
+    width: 100%;
+    height: 160px;
+    object-fit: cover;
+}
+
+/* the Font Awesome icon next to the subject */
 .card-icon {
-    font-size: 4rem;
     color: #1e3a5f;
+    margin-right: 4px;
 }
 
 /* text area inside each box */
