@@ -268,10 +268,26 @@
                             // only reached when the POST and all the PUTs worked
                             alert('Booking confirmed!');
                             webstore.cart = [];
+                            webstore.resetForm();
+                            // back to the lesson list
+                            webstore.showProduct = true;
                         }).catch(function (error) {
                             // any error above (or the server being down) ends up here
                             alert('Booking failed, please try again. (' + error.message + ')');
                         });
+                    },
+                    // empties the checkout form after a successful booking
+                    resetForm: function () {
+                        this.order.firstName = '';
+                        this.order.lastName = '';
+                        this.order.email = '';
+                        this.order.phone = '';
+                        this.order.ageGroup = '';
+                        this.order.emergencyName = '';
+                        this.order.emergencyPhone = '';
+                        this.order.consent = this.order.noConsent;
+                        this.order.experience = 'Beginner';
+                        this.order.payment = 'Card';
                     },
                     canAddToCart: function (activity) {
                         return activity.availableSpaces > 0;
