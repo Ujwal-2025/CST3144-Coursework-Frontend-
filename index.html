@@ -158,6 +158,10 @@
             </main>
         </div>
         <script type="text/javascript">
+            // the address of the Express.js REST API on render.com - every fetch below starts with it.
+            // It must be https: GitHub Pages is https, and browsers block calls from an https page to http.
+            var API_URL = 'https://m00xxxxxx-after-school.onrender.com';
+
             var webstore = new Vue({
                 el: '#app',
                 data: {//the 'data' option
@@ -167,96 +171,8 @@
                     // which attribute to sort by, and in which direction
                     sortAttribute: 'subject',
                     sortOrder: 'ascending',
-                    activities: [{
-                        id: 1001,
-                        subject: 'Football',
-                        description: 'Lace up your boots and <em>own the pitch!</em> Sharpen your dribbling, passing and shooting '+'in fast-paced weekly matches with a qualified coach.',
-                        location: 'Hendon',
-                        price: 100,
-                        icon: 'fa-solid fa-futbol',
-                        availableSpaces: 8
-                    },
-                    {
-                        id: 1002,
-                        subject: 'Basketball',
-                        description: 'Shoot, dribble and <em>dunk your way to the top!</em> Build your skills and teamwork '+'on the court every week with a qualified coach.',
-                        location: 'Colindale',
-                        price: 90,
-                        icon: 'fa-solid fa-basketball',
-                        availableSpaces: 6
-                    },
-                    {
-                        id: 1003,
-                        subject: 'Swimming',
-                        description: 'Make a splash and <em>dive into something new!</em> From first strokes to faster laps, '+'gain confidence in the water with a qualified instructor.',
-                        location: 'Brent Cross',
-                        price: 110,
-                        icon: 'fa-solid fa-person-swimming',
-                        availableSpaces: 5
-                    },
-                    {
-                        id: 1004,
-                        subject: 'Maths Tuition',
-                        description: 'Turn tricky sums into <em>easy wins!</em> Boost your confidence and grades '+'with friendly weekly sessions from an experienced maths tutor.',
-                        location: 'Golders Green',
-                        price: 80,
-                        icon: 'fa-solid fa-calculator',
-                        availableSpaces: 10
-                    },
-                    {
-                        id: 1005,
-                        subject: 'Chess',
-                        description: 'Think ahead and <em>checkmate the competition!</em> Learn openings, tactics and strategy '+'in relaxed weekly games with an experienced player.',
-                        location: 'Finchley',
-                        price: 60,
-                        icon: 'fa-solid fa-chess',
-                        availableSpaces: 7
-                    },
-                    {
-                        id: 1006,
-                        subject: 'Music',
-                        description: 'Find your rhythm and <em>make some noise!</em> Try out instruments, read music '+'and play together in weekly sessions with a music teacher.',
-                        location: 'Mill Hill',
-                        price: 95,
-                        icon: 'fa-solid fa-music',
-                        availableSpaces: 9
-                    },
-                    {
-                        id: 1007,
-                        subject: 'Art',
-                        description: 'Grab a brush and <em>let your imagination run wild!</em> Explore drawing, painting '+'and sculpture in creative weekly classes with a local artist.',
-                        location: 'Edgware',
-                        price: 75,
-                        icon: 'fa-solid fa-palette',
-                        availableSpaces: 12
-                    },
-                    {
-                        id: 1008,
-                        subject: 'Coding',
-                        description: 'Build games, websites and <em>bring your ideas to life!</em> Learn to code step by step '+'in hands-on weekly sessions with a software developer.',
-                        location: 'Barnet',
-                        price: 120,
-                        icon: 'fa-solid fa-laptop-code',
-                        availableSpaces: 11
-                    },
-                    {
-                        id: 1009,
-                        subject: 'Science Club',
-                        description: 'Mix, measure and <em>discover how things work!</em> Get stuck into fun experiments '+'every week with a qualified science teacher.',
-                        location: 'Wembley',
-                        price: 85,
-                        icon: 'fa-solid fa-flask',
-                        availableSpaces: 15
-                    },
-                    {
-                        id: 1010,
-                        subject: 'Drama',
-                        description: 'Step into the spotlight and <em>steal the show!</em> Build confidence through acting, '+'improvisation and performance in weekly drama workshops.',
-                        location: 'Kilburn',
-                        price: 70,
-                        icon: 'fa-solid fa-masks-theater',
-                        availableSpaces: 14
-                    }],
+                    // the activities are fetched from the server when the page opens - see 'created' below
+                    activities: [],
                     order: {
                         firstName: '',
                         lastName: '',
@@ -297,8 +213,46 @@
                     showCheckout() {
                         this.showProduct = this.showProduct ? false : true;
                     },
+                    // sends the order to the server, then updates the spaces of each booked activity
                     submitForm() {
-                        alert('Booking confirmed!');
+                        var newOrder = {
+                            firstName: this.order.firstName,
+                            lastName: this.order.lastName,
+                            email: this.order.email,
+                            phone: this.order.phone,
+                            ageGroup: this.order.ageGroup,
+                            emergencyName: this.order.emergencyName,
+                            emergencyPhone: this.order.emergencyPhone,
+                            consent: this.order.consent,
+                            experience: this.order.experience,
+                            payment: this.order.payment,
+                            // which activities were booked, and how many spaces of each
+                            activities: this.cartItems.map(item => ({ id: item.id, spaces: item.quantity })),
+                            total: this.cartTotal
+                        };
+
+                        // POST: like the curl -d / Postman example, the body is a JSON object
+                        fetch(API_URL + '/orders', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify(newOrder)
+                        }).then(
+                            function (response) {
+                                response.json().then(
+                                    function (json) {
+                                        // PUT: only the field that changes is sent ('addToCart' already took the spaces off)
+                                        webstore.cartItems.forEach(function (item) {
+                                            var activity = webstore.activities.find(activity => activity.id === item.id);
+                                            fetch(API_URL + '/lessons/' + activity._id, {
+                                                method: 'PUT',
+                                                headers: { 'Content-Type': 'application/json' },
+                                                body: JSON.stringify({ availableSpaces: activity.availableSpaces })
+                                            });
+                                        });
+                                        alert('Booking confirmed!');
+                                        webstore.cart = [];
+                                    });
+                            });
                     },
                     canAddToCart: function (activity) {
                         return activity.availableSpaces > 0;
@@ -307,6 +261,17 @@
                     itemsLeft: function (activity) {
                         return activity.availableSpaces;
                     }
+                },
+                created: function () { // this function will be run automatically when creating the Vue instance
+                    fetch(API_URL + '/lessons').then(
+                        function (response) {
+                            response.json().then(
+                                function (json) {
+                                    // save the returned JSON array to 'activities'
+                                    // note that we used 'webstore.activities' instead of 'this.activities'
+                                    webstore.activities = json;
+                                });
+                        });
                 },
                 computed: {//the Computed Property object
                     cartItemCount: function () {
