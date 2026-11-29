@@ -38,6 +38,15 @@
                     <div class="filter-bar">
                         <label for="search"><span class="fa-solid fa-magnifying-glass"></span> <strong>Search:</strong></label>
                         <input type="text" id="search" v-model.trim="searchTerm" placeholder="subject, location, price or spaces">
+
+                        <!-- Teacher filter: the teachers come from GET /teachers, their lessons from GET /teachers/:id/lessons -->
+                        <label for="teacher"><span class="fa-solid fa-chalkboard-user"></span> <strong>Teacher:</strong></label>
+                        <select id="teacher" v-model="selectedTeacher">
+                            <option value="">All teachers</option>
+                            <option v-for="teacher in teachers" v-bind:key="teacher._id" v-bind:value="teacher._id">
+                                {{teacher.firstName}} {{teacher.lastName}}
+                            </option>
+                        </select>
                     </div>
 
                     <!-- Sort controls -->
@@ -194,6 +203,12 @@
                     // Only the ids are kept: replacing 'activities' with the search results would lose
                     // the spaces already taken off by the cart.
                     searchResultIds: null,
+                    // every teacher, from GET /teachers
+                    teachers: [],
+                    // _id of the teacher chosen in the dropdown ('' = all teachers)
+                    selectedTeacher: '',
+                    // _ids of that teacher's lessons (null = no teacher chosen) - same idea as searchResultIds
+                    teacherLessonIds: null,
                     order: {
                         firstName: '',
                         lastName: '',
@@ -329,6 +344,19 @@
                         webstore.loading = false;
                         webstore.errorMessage = 'Sorry, the lessons could not be loaded. Please try again later.';
                     });
+
+                    // the teachers for the teacher dropdown
+                    fetch(API_URL + '/teachers').then(function (response) {
+                        if (!response.ok) {
+                            throw new Error('Server replied ' + response.status);
+                        }
+                        return response.json();
+                    }).then(function (json) {
+                        webstore.teachers = json;
+                    }).catch(function () {
+                        // not critical: the dropdown just only shows "All teachers"
+                        console.log('The teachers could not be loaded.');
+                    });
                 },
                 watch: {
                     // runs every time the search box changes (search as you type)
@@ -352,21 +380,46 @@
                         }).catch(function () {
                             alert('Search is not available right now.');
                         });
+                    },
+                    // runs every time a different teacher is chosen
+                    selectedTeacher: function (teacherId) {
+                        if (teacherId === '') {
+                            this.teacherLessonIds = null;
+                            return;
+                        }
+                        fetch(API_URL + '/teachers/' + teacherId + '/lessons').then(function (response) {
+                            if (!response.ok) {
+                                throw new Error("Could not load the teacher's lessons");
+                            }
+                            return response.json();
+                        }).then(function (lessons) {
+                            // ignore the answer if another teacher has been chosen in the meantime
+                            if (teacherId !== webstore.selectedTeacher) {
+                                return;
+                            }
+                            webstore.teacherLessonIds = lessons.map(lesson => lesson._id);
+                        }).catch(function () {
+                            alert("The teacher's lessons could not be loaded.");
+                        });
                     }
                 },
                 computed: {//the Computed Property object
                     cartItemCount: function () {
                         return this.cart.length || '';
                     },
-                    // the activities to show: filtered by the search, then sorted using the dropdown and ascending/descending choice
+                    // the activities to show: filtered by the search and teacher, then sorted using the dropdown and ascending/descending choice
                     sortedActivities: function () {
                         var attribute = this.sortAttribute;
                         var direction = this.sortOrder === 'ascending' ? 1 : -1;
                         var searchIds = this.searchResultIds;
-                        // keep only the lessons found by the search (all of them when there is no search).
+                        var teacherIds = this.teacherLessonIds;
+                        // keep only the lessons that match the search AND the chosen teacher
+                        // (null means that filter is not being used, so every lesson passes it).
                         // filter() also makes a new array, so the original 'activities' array is not reordered
                         return this.activities.filter(function (activity) {
-                            return searchIds === null || searchIds.includes(activity._id);
+                            var matchesSearch = searchIds === null || searchIds.includes(activity._id);
+                            var matchesTeacher = teacherIds === null || teacherIds.includes(activity._id);
+                            return matchesSearch && matchesTeacher;
                         }).sort(function (a, b) {
                             if (a[attribute] > b[attribute]) {
                                 return direction;
