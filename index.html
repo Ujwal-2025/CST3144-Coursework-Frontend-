@@ -34,6 +34,12 @@
                 <div v-if="showProduct">
                     <p v-if="loading" class="status-msg">Loading lessons...</p>
                     <p v-if="errorMessage" class="status-msg error-msg">{{errorMessage}}</p>
+                    <!-- Search: the search itself runs on the server (GET /search?q=...) - see 'watch' below -->
+                    <div class="filter-bar">
+                        <label for="search"><span class="fa-solid fa-magnifying-glass"></span> <strong>Search:</strong></label>
+                        <input type="text" id="search" v-model.trim="searchTerm" placeholder="subject, location, price or spaces">
+                    </div>
+
                     <!-- Sort controls -->
                     <div class="sort-bar">
                         <label for="sortAttribute"><strong>Sort by:</strong></label>
@@ -49,6 +55,8 @@
                         <input type="radio" id="descending" value="descending" v-model="sortOrder">
                         <label for="descending">Descending</label>
                     </div>
+
+                    <p v-if="!loading && !errorMessage && sortedActivities.length === 0" class="status-msg">No lessons found.</p>
 
                     <div class="activity-grid">
                         <div v-for="activity in sortedActivities" v-bind:key="activity._id" class="activity-card">
@@ -180,6 +188,12 @@
                     loading: true,
                     // shown on the page if the lessons could not be loaded
                     errorMessage: '',
+                    // text typed in the search box
+                    searchTerm: '',
+                    // _ids of the lessons the server found for searchTerm (null = no search, show everything).
+                    // Only the ids are kept: replacing 'activities' with the search results would lose
+                    // the spaces already taken off by the cart.
+                    searchResultIds: null,
                     order: {
                         firstName: '',
                         lastName: '',
@@ -316,16 +330,44 @@
                         webstore.errorMessage = 'Sorry, the lessons could not be loaded. Please try again later.';
                     });
                 },
+                watch: {
+                    // runs every time the search box changes (search as you type)
+                    searchTerm: function (newTerm) {
+                        if (newTerm === '') {
+                            this.searchResultIds = null;
+                            return;
+                        }
+                        // encodeURIComponent makes characters like & or spaces safe inside a URL
+                        fetch(API_URL + '/search?q=' + encodeURIComponent(newTerm)).then(function (response) {
+                            if (!response.ok) {
+                                throw new Error('Search failed');
+                            }
+                            return response.json();
+                        }).then(function (lessons) {
+                            // answers can come back out of order while typing: ignore one for an older search term
+                            if (newTerm !== webstore.searchTerm) {
+                                return;
+                            }
+                            webstore.searchResultIds = lessons.map(lesson => lesson._id);
+                        }).catch(function () {
+                            alert('Search is not available right now.');
+                        });
+                    }
+                },
                 computed: {//the Computed Property object
                     cartItemCount: function () {
                         return this.cart.length || '';
                     },
-                    // a sorted copy of the activities, based on the sort dropdown and ascending/descending choice
+                    // the activities to show: filtered by the search, then sorted using the dropdown and ascending/descending choice
                     sortedActivities: function () {
                         var attribute = this.sortAttribute;
                         var direction = this.sortOrder === 'ascending' ? 1 : -1;
-                        // slice() makes a copy, so the original 'activities' array is not reordered
-                        return this.activities.slice().sort(function (a, b) {
+                        var searchIds = this.searchResultIds;
+                        // keep only the lessons found by the search (all of them when there is no search).
+                        // filter() also makes a new array, so the original 'activities' array is not reordered
+                        return this.activities.filter(function (activity) {
+                            return searchIds === null || searchIds.includes(activity._id);
+                        }).sort(function (a, b) {
                             if (a[attribute] > b[attribute]) {
                                 return direction;
                             }
