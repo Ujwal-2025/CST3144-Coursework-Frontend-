@@ -60,7 +60,7 @@
                                 <h2 v-text="activity.subject"></h2>
                                 <p v-html="activity.description"></p>
                                 <p class="location"><span class="fa-solid fa-location-dot"></span> {{activity.location}}</p>
-                                <p class="price">Price: ${{activity.price}}</p>
+                                <p class="price">Price: £{{activity.price}}</p>
                                 <p class="spaces">Available Spaces: {{activity.availableSpaces}}</p>
                                 <!-- always visible, only enabled while there are spaces left -->
                                 <button class="add-btn" v-on:click="addToCart(activity)" v-bind:disabled="!canAddToCart(activity)">Add to cart</button>
@@ -82,19 +82,19 @@
                                 <div class="cart-item-info">
                                     <strong>{{item.subject}}</strong>
                                     <span>Location: {{item.location}}</span>
-                                    <span>Price per space: ${{item.price}}</span>
+                                    <span>Price per space: £{{item.price}}</span>
                                     <span>Spaces booked: {{item.quantity}}</span>
                                     <span>Spaces still available: {{item.availableSpaces}}</span>
                                 </div>
                                 <div class="cart-item-side">
-                                    <span class="cart-item-total">${{item.quantity * item.price}}</span>
+                                    <span class="cart-item-total">£{{item.quantity * item.price}}</span>
                                     <button class="remove-btn" v-on:click="removeFromCart(item._id)">
                                         <span class="fa-solid fa-trash"></span> Remove
                                     </button>
                                 </div>
                             </li>
                         </ul>
-                        <p class="cart-total">Total: ${{cartTotal}}</p>
+                        <p class="cart-total">Total: £{{cartTotal}}</p>
                     </div>
 
                     <div class="checkout-box">
