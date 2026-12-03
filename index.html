@@ -32,14 +32,6 @@
                     <div class="filter-bar">
                         <label for="search"><span class="fa-solid fa-magnifying-glass"></span> <strong>Search:</strong></label>
                         <input type="text" id="search" v-model.trim="searchTerm" placeholder="subject, location, price or spaces">
-
-                        <label for="teacher"><span class="fa-solid fa-chalkboard-user"></span> <strong>Teacher:</strong></label>
-                        <select id="teacher" v-model="selectedTeacher">
-                            <option value="">All teachers</option>
-                            <option v-for="teacher in teachers" v-bind:key="teacher._id" v-bind:value="teacher._id">
-                                {{teacher.firstName}} {{teacher.lastName}}
-                            </option>
-                        </select>
                     </div>
 
                     <div class="sort-bar">
@@ -178,9 +170,6 @@
                     errorMessage: '',
                     searchTerm: '',
                     searchResultIds: null,
-                    teachers: [],
-                    selectedTeacher: '',
-                    teacherLessonIds: null,
                     order: {
                         firstName: '',
                         lastName: '',
@@ -297,17 +286,6 @@
                         webstore.loading = false;
                         webstore.errorMessage = 'Sorry, the lessons could not be loaded. Please try again later.';
                     });
-
-                    fetch(API_URL + '/teachers').then(function (response) {
-                        if (!response.ok) {
-                            throw new Error('Server replied ' + response.status);
-                        }
-                        return response.json();
-                    }).then(function (json) {
-                        webstore.teachers = json;
-                    }).catch(function () {
-                        console.log('The teachers could not be loaded.');
-                    });
                 },
                 watch: {
                     searchTerm: function (newTerm) {
@@ -328,25 +306,6 @@
                         }).catch(function () {
                             alert('Search is not available right now.');
                         });
-                    },
-                    selectedTeacher: function (teacherId) {
-                        if (teacherId === '') {
-                            this.teacherLessonIds = null;
-                            return;
-                        }
-                        fetch(API_URL + '/teachers/' + teacherId + '/lessons').then(function (response) {
-                            if (!response.ok) {
-                                throw new Error("Could not load the teacher's lessons");
-                            }
-                            return response.json();
-                        }).then(function (lessons) {
-                            if (teacherId !== webstore.selectedTeacher) {
-                                return;
-                            }
-                            webstore.teacherLessonIds = lessons.map(lesson => lesson._id);
-                        }).catch(function () {
-                            alert("The teacher's lessons could not be loaded.");
-                        });
                     }
                 },
                 computed: {
@@ -357,11 +316,8 @@
                         var attribute = this.sortAttribute;
                         var direction = this.sortOrder === 'ascending' ? 1 : -1;
                         var searchIds = this.searchResultIds;
-                        var teacherIds = this.teacherLessonIds;
                         return this.activities.filter(function (activity) {
-                            var matchesSearch = searchIds === null || searchIds.includes(activity._id);
-                            var matchesTeacher = teacherIds === null || teacherIds.includes(activity._id);
-                            return matchesSearch && matchesTeacher;
+                            return searchIds === null || searchIds.includes(activity._id);
                         }).sort(function (a, b) {
                             if (a[attribute] > b[attribute]) {
                                 return direction;

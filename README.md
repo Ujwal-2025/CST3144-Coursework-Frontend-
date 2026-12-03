@@ -12,7 +12,6 @@ Vue.js web app for booking after-school lessons. All data comes from the Express
 - Lesson list (`v-for`) with picture, icon, subject, description, location, price and spaces left
 - Sort by subject, location, price or spaces, ascending or descending
 - **Search** as you type – the search runs on the server (`GET /search?q=...`)
-- **Teacher filter** – choose a teacher to see only their lessons (`GET /teachers/:id/lessons`)
 - Add to cart (button disabled, but still visible, when no spaces are left)
 - Checkout button in the header: disabled until something is in the cart, toggles between the two pages
 - Cart with quantities, totals and a Remove button that gives the space back
