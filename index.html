@@ -9,20 +9,15 @@
         <link rel="stylesheet" href="style.css" />
     </head>
     <body>
-        <!--Place where mounting happens-->
-        <!-- 'checkout-mode' is added while on the checkout page, which switches the colour theme in style.css -->
         <div id="app" v-bind:class="{ 'checkout-mode': !showProduct }">
             <header>
                 <div class="header-title">
                     <h1 v-text="sitename"></h1>
                     <span v-if="!showProduct" class="page-tag">Checkout</span>
                 </div>
-                <!-- disabled on the activities page until something is in the cart; always enabled on the checkout page so the user can go back -->
                 <button v-on:click="showCheckout" v-bind:disabled="showProduct && cart.length === 0">
                     <template v-if="showProduct">
-                        <!--'cartItemCount' is used the same way as a data property. -->
                         {{cartItemCount}}
-                        <!-- cart icon-->
                         <span class="fa-solid fa-cart-shopping"></span> Checkout
                     </template>
                     <template v-else>
@@ -34,12 +29,10 @@
                 <div v-if="showProduct">
                     <p v-if="loading" class="status-msg">Loading lessons...</p>
                     <p v-if="errorMessage" class="status-msg error-msg">{{errorMessage}}</p>
-                    <!-- Search: the search itself runs on the server (GET /search?q=...) - see 'watch' below -->
                     <div class="filter-bar">
                         <label for="search"><span class="fa-solid fa-magnifying-glass"></span> <strong>Search:</strong></label>
                         <input type="text" id="search" v-model.trim="searchTerm" placeholder="subject, location, price or spaces">
 
-                        <!-- Teacher filter: the teachers come from GET /teachers, their lessons from GET /teachers/:id/lessons -->
                         <label for="teacher"><span class="fa-solid fa-chalkboard-user"></span> <strong>Teacher:</strong></label>
                         <select id="teacher" v-model="selectedTeacher">
                             <option value="">All teachers</option>
@@ -49,7 +42,6 @@
                         </select>
                     </div>
 
-                    <!-- Sort controls -->
                     <div class="sort-bar">
                         <label for="sortAttribute"><strong>Sort by:</strong></label>
                         <select id="sortAttribute" v-model="sortAttribute">
@@ -70,18 +62,14 @@
                     <div class="activity-grid">
                         <div v-for="activity in sortedActivities" v-bind:key="activity._id" class="activity-card">
                             <figure class="card-image">
-                                <!-- the picture is served by the Express.js static file middleware: GET /images/<file name> -->
                                 <img v-bind:src="imageUrl(activity)" v-bind:alt="activity.subject">
                             </figure>
                             <div class="card-body">
-                                <!-- Font Awesome icon for the activity, next to its subject -->
                                 <h2><span class="card-icon" v-bind:class="activity.icon"></span> {{activity.subject}}</h2>
-                                <!-- v-text shows the description as plain text (v-html would run any HTML stored in the database) -->
                                 <p v-text="activity.description"></p>
                                 <p class="location"><span class="fa-solid fa-location-dot"></span> {{activity.location}}</p>
                                 <p class="price">Price: £{{activity.price}}</p>
                                 <p class="spaces">Available Spaces: {{activity.availableSpaces}}</p>
-                                <!-- always visible, only enabled while there are spaces left -->
                                 <button class="add-btn" v-on:click="addToCart(activity)" v-bind:disabled="!canAddToCart(activity)">Add to cart</button>
                                 <span v-if="activity.availableSpaces == 0" class="stock-msg">Fully booked!</span>
                                 <span v-else-if="activity.availableSpaces < 5" class="stock-msg">Only {{activity.availableSpaces}} left - book soon!</span>
@@ -91,7 +79,6 @@
                 </div>
 
                 <div v-else class="checkout">
-                    <!-- Cart contents -->
                     <div class="checkout-box">
                         <h2>Your Cart</h2>
                         <p v-if="cart.length === 0">Your cart is empty.</p>
@@ -171,43 +158,28 @@
                         <label for="card">Card</label>
                         <input type="radio" id="cash" value="Cash" v-model="order.payment">
                         <label for="cash">Cash at first session</label></p>
-                        <!-- always visible, only enabled once the name and phone are valid -->
                         <button v-on:click="submitForm" class="add-btn" v-bind:disabled="!canCheckout">Confirm Booking</button>
                     </div>
                 </div>
             </main>
         </div>
         <script type="text/javascript">
-            // the address of the Express.js REST API on render.com - every fetch below starts with it.
-            // It must be https: GitHub Pages is https, and browsers block calls from an https page to http.
             var API_URL = 'https://m00xxxxxx-after-school.onrender.com';
 
             var webstore = new Vue({
                 el: '#app',
-                data: {//the 'data' option
-                    // the key 'sitename' matches the value of 'v-text' earlier
+                data: {
                     sitename: 'Extracurricular Activities',
                     showProduct: true,
-                    // which attribute to sort by, and in which direction
                     sortAttribute: 'subject',
                     sortOrder: 'ascending',
-                    // the activities are fetched from the server when the page opens - see 'created' below
                     activities: [],
-                    // true until the first GET /lessons has answered (the free Render server can take a while to wake up)
                     loading: true,
-                    // shown on the page if the lessons could not be loaded
                     errorMessage: '',
-                    // text typed in the search box
                     searchTerm: '',
-                    // _ids of the lessons the server found for searchTerm (null = no search, show everything).
-                    // Only the ids are kept: replacing 'activities' with the search results would lose
-                    // the spaces already taken off by the cart.
                     searchResultIds: null,
-                    // every teacher, from GET /teachers
                     teachers: [],
-                    // _id of the teacher chosen in the dropdown ('' = all teachers)
                     selectedTeacher: '',
-                    // _ids of that teacher's lessons (null = no teacher chosen) - same idea as searchResultIds
                     teacherLessonIds: null,
                     order: {
                         firstName: '',
@@ -217,7 +189,6 @@
                         ageGroup: '',
                         emergencyName: '',
                         emergencyPhone: '',
-                        // true when the box is ticked, false when it is not
                         consent: false,
                         experience: 'Beginner',
                         payment: 'Card'
@@ -235,7 +206,6 @@
                         this.cart.push(activity._id);
                         activity.availableSpaces = activity.availableSpaces - 1;
                     },
-                    // takes one space of this activity out of the cart and gives it back to the activity
                     removeFromCart: function (id) {
                         var index = this.cart.indexOf(id);
                         if (index === -1) {
@@ -248,7 +218,6 @@
                     showCheckout() {
                         this.showProduct = !this.showProduct;
                     },
-                    // sends the order to the server, then updates the spaces of each booked activity
                     submitForm() {
                         var newOrder = {
                             firstName: this.order.firstName,
@@ -261,26 +230,20 @@
                             consent: this.order.consent,
                             experience: this.order.experience,
                             payment: this.order.payment,
-                            // which lessons were booked (their MongoDB _id), and how many spaces of each.
-                            // An array, because one order can contain several different lessons.
                             lessons: this.cartItems.map(item => ({ lessonId: item._id, spaces: item.quantity })),
                             total: this.cartTotal
                         };
 
-                        // POST: like the curl -d / Postman example, the body is a JSON object
                         fetch(API_URL + '/orders', {
                             method: 'POST',
                             headers: { 'Content-Type': 'application/json' },
                             body: JSON.stringify(newOrder)
                         }).then(function (response) {
-                            // response.ok is false for an error status (400, 404, 500...): stop here,
-                            // so the spaces are not changed and the cart is not emptied
                             if (!response.ok) {
                                 return response.json().then(function (json) {
                                     throw new Error(json.error || 'The order could not be saved');
                                 });
                             }
-                            // PUT: send the NEW number of spaces of each booked lesson ('addToCart' already took them off)
                             var updates = webstore.cartItems.map(function (item) {
                                 return fetch(API_URL + '/lessons/' + item._id, {
                                     method: 'PUT',
@@ -292,21 +255,16 @@
                                     }
                                 });
                             });
-                            // Promise.all waits until EVERY PUT has finished
                             return Promise.all(updates);
                         }).then(function () {
-                            // only reached when the POST and all the PUTs worked
                             alert('Booking confirmed!');
                             webstore.cart = [];
                             webstore.resetForm();
-                            // back to the lesson list
                             webstore.showProduct = true;
                         }).catch(function (error) {
-                            // any error above (or the server being down) ends up here
                             alert('Booking failed, please try again. (' + error.message + ')');
                         });
                     },
-                    // empties the checkout form after a successful booking
                     resetForm: function () {
                         this.order.firstName = '';
                         this.order.lastName = '';
@@ -319,7 +277,6 @@
                         this.order.experience = 'Beginner';
                         this.order.payment = 'Card';
                     },
-                    // full address of a lesson's picture on the server, e.g. https://.../images/football.png
                     imageUrl: function (activity) {
                         return API_URL + '/images/' + activity.image;
                     },
@@ -327,25 +284,20 @@
                         return activity.availableSpaces > 0;
                     }
                 },
-                created: function () { // this function will be run automatically when creating the Vue instance
+                created: function () {
                     fetch(API_URL + '/lessons').then(function (response) {
                         if (!response.ok) {
                             throw new Error('Server replied ' + response.status);
                         }
-                        // response.json() also returns a promise, so it is returned and handled by the next 'then'
                         return response.json();
                     }).then(function (json) {
-                        // save the returned JSON array to 'activities'
-                        // note that we used 'webstore.activities' instead of 'this.activities'
                         webstore.activities = json;
                         webstore.loading = false;
                     }).catch(function () {
-                        // the server is down or unreachable: show a friendly message instead of an empty page
                         webstore.loading = false;
                         webstore.errorMessage = 'Sorry, the lessons could not be loaded. Please try again later.';
                     });
 
-                    // the teachers for the teacher dropdown
                     fetch(API_URL + '/teachers').then(function (response) {
                         if (!response.ok) {
                             throw new Error('Server replied ' + response.status);
@@ -354,25 +306,21 @@
                     }).then(function (json) {
                         webstore.teachers = json;
                     }).catch(function () {
-                        // not critical: the dropdown just only shows "All teachers"
                         console.log('The teachers could not be loaded.');
                     });
                 },
                 watch: {
-                    // runs every time the search box changes (search as you type)
                     searchTerm: function (newTerm) {
                         if (newTerm === '') {
                             this.searchResultIds = null;
                             return;
                         }
-                        // encodeURIComponent makes characters like & or spaces safe inside a URL
                         fetch(API_URL + '/search?q=' + encodeURIComponent(newTerm)).then(function (response) {
                             if (!response.ok) {
                                 throw new Error('Search failed');
                             }
                             return response.json();
                         }).then(function (lessons) {
-                            // answers can come back out of order while typing: ignore one for an older search term
                             if (newTerm !== webstore.searchTerm) {
                                 return;
                             }
@@ -381,7 +329,6 @@
                             alert('Search is not available right now.');
                         });
                     },
-                    // runs every time a different teacher is chosen
                     selectedTeacher: function (teacherId) {
                         if (teacherId === '') {
                             this.teacherLessonIds = null;
@@ -393,7 +340,6 @@
                             }
                             return response.json();
                         }).then(function (lessons) {
-                            // ignore the answer if another teacher has been chosen in the meantime
                             if (teacherId !== webstore.selectedTeacher) {
                                 return;
                             }
@@ -403,19 +349,15 @@
                         });
                     }
                 },
-                computed: {//the Computed Property object
+                computed: {
                     cartItemCount: function () {
                         return this.cart.length || '';
                     },
-                    // the activities to show: filtered by the search and teacher, then sorted using the dropdown and ascending/descending choice
                     sortedActivities: function () {
                         var attribute = this.sortAttribute;
                         var direction = this.sortOrder === 'ascending' ? 1 : -1;
                         var searchIds = this.searchResultIds;
                         var teacherIds = this.teacherLessonIds;
-                        // keep only the lessons that match the search AND the chosen teacher
-                        // (null means that filter is not being used, so every lesson passes it).
-                        // filter() also makes a new array, so the original 'activities' array is not reordered
                         return this.activities.filter(function (activity) {
                             var matchesSearch = searchIds === null || searchIds.includes(activity._id);
                             var matchesTeacher = teacherIds === null || teacherIds.includes(activity._id);
@@ -430,7 +372,6 @@
                             return 0;
                         });
                     },
-                    // the activities in the cart, with how many of each were added
                     cartItems: function () {
                         return this.activities
                             .filter(activity => this.cart.includes(activity._id))
@@ -444,22 +385,18 @@
                                 quantity: this.cart.filter(id => id === activity._id).length
                             }));
                     },
-                    // total price of everything in the cart
                     cartTotal: function () {
                         return this.cartItems.reduce((total, item) => total + item.price * item.quantity, 0);
                     },
-                    // names: letters only (checked with a regular expression)
                     isFirstNameValid: function () {
                         return /^[A-Za-z]+$/.test(this.order.firstName);
                     },
                     isLastNameValid: function () {
                         return /^[A-Za-z]+$/.test(this.order.lastName);
                     },
-                    // phone: numbers only
                     isPhoneValid: function () {
                         return /^[0-9]+$/.test(this.order.phone);
                     },
-                    // the Confirm Booking button is only enabled when this is true
                     canCheckout: function () {
                         return this.isFirstNameValid && this.isLastNameValid && this.isPhoneValid && this.cart.length > 0;
                     }

@@ -1,9 +1,7 @@
-/* makes width/height include padding, so boxes don't overflow */
 * {
     box-sizing: border-box;
 }
 
-/* whole page */
 body {
     margin: 0;
     font-family: system-ui, sans-serif;
@@ -11,7 +9,6 @@ body {
     color: #222;
 }
 
-/* top bar: title on the left, cart button on the right */
 header {
     display: flex;
     justify-content: space-between;
@@ -32,21 +29,18 @@ header button {
     cursor: pointer;
 }
 
-/* keeps content centred and not too wide */
 main {
     max-width: 1100px;
     margin: 0 auto;
     padding: 24px 16px;
 }
 
-/* the grid that holds the boxes */
 .activity-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
     gap: 20px;
 }
 
-/* each activity box */
 .activity-card {
     background: white;
     border-radius: 10px;
@@ -62,7 +56,6 @@ main {
     box-shadow: 0 6px 16px rgba(0, 0, 0, 0.12);
 }
 
-/* icon area at the top of each box */
 .card-image {
     margin: 0;
     height: 160px;
@@ -72,20 +65,17 @@ main {
     background: #e3eaf2;
 }
 
-/* the lesson picture fills the top of the box */
 .card-image img {
     width: 100%;
     height: 160px;
     object-fit: cover;
 }
 
-/* the Font Awesome icon next to the subject */
 .card-icon {
     color: #1e3a5f;
     margin-right: 4px;
 }
 
-/* text area inside each box */
 .card-body {
     padding: 16px;
     display: flex;
@@ -112,7 +102,6 @@ main {
     color: #666;
 }
 
-/* add to cart button */
 .add-btn {
     margin-top: auto;
     padding: 10px;
@@ -133,7 +122,6 @@ main {
     cursor: not-allowed;
 }
 
-/* "only X left" / "out of stock" message */
 .stock-msg {
     margin-top: 8px;
     font-size: 0.85rem;
@@ -141,9 +129,6 @@ main {
     text-align: center;
 }
 
-/* ---------- checkout page ---------- */
-
-/* stacks the boxes and keeps them a readable width */
 .checkout {
     max-width: 600px;
     margin: 0 auto;
@@ -152,7 +137,6 @@ main {
     gap: 20px;
 }
 
-/* each white box on the checkout page */
 .checkout-box {
     background: white;
     border-radius: 10px;
@@ -165,7 +149,6 @@ main {
     color: #1e3a5f;
 }
 
-/* text boxes and dropdown: full width (but not radios/checkbox) */
 .checkout-box input:not([type="radio"]):not([type="checkbox"]),
 .checkout-box select {
     display: block;
@@ -177,13 +160,11 @@ main {
     font-size: 0.95rem;
 }
 
-/* full-width confirm button */
 .checkout-box .add-btn {
     width: 100%;
     margin-top: 12px;
 }
 
-/* cart list */
 .cart-list {
     list-style: none;
     padding: 0;
@@ -219,21 +200,18 @@ main {
     font-weight: bold;
     margin-bottom: 0;
 }
-/* ---------- page header and checkout theme ---------- */
 
 #app {
     min-height: 100vh;
     transition: background 0.3s;
 }
 
-/* title and "Checkout" tag side by side */
 .header-title {
     display: flex;
     align-items: center;
     gap: 12px;
 }
 
-/* small "Checkout" label next to the site name */
 .page-tag {
     background: rgba(255, 255, 255, 0.2);
     padding: 4px 12px;
@@ -244,14 +222,10 @@ main {
     text-transform: uppercase;
 }
 
-/* the rules below only apply while #app has the 'checkout-mode' class (set by Vue on the checkout page) */
-
-/* page background: light green tint instead of grey */
 .checkout-mode {
     background: #eef6f1;
 }
 
-/* header: deep green instead of navy */
 .checkout-mode header {
     background: #14532d;
 }
@@ -259,7 +233,6 @@ main {
     color: #14532d;
 }
 
-/* green strip along the top of each checkout box */
 .checkout-mode .checkout-box {
     border-top: 4px solid #2e7d32;
 }
@@ -267,7 +240,6 @@ main {
     color: #14532d;
 }
 
-/* green outline when typing in a field */
 .checkout-mode .checkout-box input:focus,
 .checkout-mode .checkout-box select:focus {
     outline: none;
@@ -275,15 +247,11 @@ main {
     box-shadow: 0 0 0 3px rgba(46, 125, 50, 0.2);
 }
 
-/* ---------- sorting, location, icons, remove button, validation ---------- */
-
-/* header cart button while the cart is empty */
 header button:disabled {
     opacity: 0.6;
     cursor: not-allowed;
 }
 
-/* sort controls above the activity grid */
 .sort-bar {
     display: flex;
     flex-wrap: wrap;
@@ -302,12 +270,10 @@ header button:disabled {
     margin-right: 12px;
 }
 
-/* location line on each card */
 .location {
     color: #444;
 }
 
-/* small icon on the left of each cart row */
 .cart-icon {
     width: 60px;
     height: 60px;
@@ -320,7 +286,6 @@ header button:disabled {
     border-radius: 6px;
 }
 
-/* price and remove button on the right of each cart row */
 .cart-item-side {
     display: flex;
     flex-direction: column;
@@ -341,7 +306,6 @@ header button:disabled {
     color: white;
 }
 
-/* message under a field when its value is not valid */
 .error-msg {
     display: block;
     margin-top: 4px;
@@ -349,13 +313,11 @@ header button:disabled {
     color: #c62828;
 }
 
-/* "Loading lessons..." / error message above the lessons */
 .status-msg {
     text-align: center;
     font-size: 1rem;
 }
 
-/* search box (and teacher filter) above the sort controls */
 .filter-bar {
     display: flex;
     flex-wrap: wrap;
